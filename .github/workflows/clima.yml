@@ -1,0 +1,39 @@
+name: Monitoramento Clima Sao Luis
+
+on:
+  schedule:
+    - cron: '0 12 * * *' 
+  workflow_dispatch:     
+
+permissions:
+  contents: write        
+
+jobs:
+  coletar-dados:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Google Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Instalar bibliotecas Python
+        run: pip install selenium webdriver-manager
+
+      - name: Executar robo do clima
+        run: python clima-sao-luis.py
+
+      - name: Salvar CSV no GitHub
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add dados_clima_sao_luis/
+          git commit -m "Atualiza dados climaticos de Sao Luis" || exit 0
+          git push
